@@ -44,10 +44,10 @@ const structuredData = {
       canonicalPath={languagePath(locale)} localized structuredData={structuredData} />
   </head>
   <body class="a">
-    <a class="skip-link" href="#main-content">{c.inspect}</a>
+    <a class="skip-link" href="#main-content">{c.skipToMain}</a>
     <div class="wrap">
       <Header copy={c} locale={locale} />
-      <main id="main-content">
+      <main id="main-content" tabindex="-1">
         <slot />
       </main>
       <footer>
