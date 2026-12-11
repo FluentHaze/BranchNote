@@ -1,0 +1,49 @@
+---
+import { languageNames, languagePath, locales, withBase } from "../i18n";
+import "../styles/local-fonts.css";
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>页面未找到 | BranchNote</title>
+  </head>
+  <body>
+    <main>
+      <p class="brand">BranchNote · 404</p>
+      <h1>页面未找到</h1>
+      <p>这个地址可能已更改，或者输入有误。</p>
+      <p lang="en">This page could not be found.</p>
+      <a class="home" href={withBase("")}>返回 BranchNote 首页</a>
+      <nav aria-label="语言 / Languages">
+        <ul>
+          {locales.map((locale) => (
+            <li><a href={languagePath(locale)} lang={locale} hreflang={locale}>{languageNames[locale]}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    padding: clamp(24px, 8vw, 96px);
+    font: 1rem/1.6 "Branch Sans", system-ui, sans-serif;
+    color: #e8edf7;
+    background: #10151f;
+  }
+
+  main { max-width: 36rem; margin-inline: auto; }
+  .brand { margin: 0; color: #a9c4ff; font-weight: 650; }
+  h1 { margin: 0.35em 0; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.2; }
+  p { margin: 0.5rem 0; }
+  a { color: #b8ceff; text-underline-offset: 0.2em; }
+  .home { display: inline-block; margin-top: 1rem; font-weight: 700; }
+  a:focus-visible { outline: 2px solid #ffd98a; outline-offset: 4px; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding: 0; margin: 1.75rem 0 0; list-style: none; }
+</style>
