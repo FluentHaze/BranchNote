@@ -108,6 +108,7 @@
     "armHelp": "Apple M シリーズのチップ：Apple Silicon を選択。",
     "intelHelp": "Intel プロセッサ：Intel を選択。",
     "moreFormats": "ポータブル版・ZIP をダウンロード",
+    "windowsUpdateHelp": "Windows のインストール版はアプリ内更新に対応しています。ポータブル版はインストール不要ですが、新版は手動でダウンロードしてください。",
     "portable": "Windows · x64 ポータブル（インストール不要）",
     "formatsHelp": "Windows は通常インストーラーを選びます。ポータブル版はインストール不要です。macOS は DMG を推奨します。ZIP を使う場合はチップに合うものを解凍し、アプリを Applications に移動してください。",
     "installHelp": "macOS のインストール · Apple 公証未取得"
