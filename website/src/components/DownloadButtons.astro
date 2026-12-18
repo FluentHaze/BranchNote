@@ -30,6 +30,10 @@ const packages = [
   {releaseTag} · {c.downloads.hint} ·
   <a class="release-link" href={releaseUrl} target="_blank" rel="noopener noreferrer">{c.downloads.releaseNotes}</a>
 </p>
+<p class="smallnote windows-download-choice">
+  {c.downloads.windowsUpdateHelp}
+  <a href={`${release}/BranchNote-${releaseVersion}-win-x64.exe`}>{c.downloads.portable}</a>
+</p>
 <div class="download-support">
   <details class="download-help" name={helpGroup}>
     <summary>
@@ -77,6 +81,17 @@ const packages = [
     </div>
   </details>
 </div>
+
+<style>
+  .windows-download-choice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #d6e3f8;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>
 
 <script>
   const browserNavigator = navigator as Navigator & {

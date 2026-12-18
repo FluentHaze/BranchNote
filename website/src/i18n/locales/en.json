@@ -108,6 +108,7 @@
     "armHelp": "Apple M-series chip: choose Apple Silicon.",
     "intelHelp": "Intel processor: choose Intel.",
     "moreFormats": "Portable and ZIP downloads",
+    "windowsUpdateHelp": "The Windows installer supports in-app updates. The portable edition needs no installation, but you must download new versions manually.",
     "portable": "Windows · x64 portable (no installation)",
     "formatsHelp": "Use the installer for everyday Windows use, or portable to run without installing. DMG is recommended for macOS; alternatively, extract the ZIP for your chip and move the app to Applications.",
     "installHelp": "macOS installation · Not notarized by Apple"

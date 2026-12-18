@@ -108,6 +108,7 @@
     "armHelp": "显示 Apple M 系列芯片：选择 Apple Silicon。",
     "intelHelp": "显示 Intel 处理器：选择 Intel。",
     "moreFormats": "便携版与 ZIP 下载",
+    "windowsUpdateHelp": "Windows 安装版支持应用内更新；便携版免安装，需要手动下载新版。",
     "portable": "Windows · x64 便携版（免安装）",
     "formatsHelp": "Windows 日常使用选安装版；便携版无需安装。macOS 推荐 DMG，也可下载对应芯片的 ZIP，解压后将应用移入 Applications。",
     "installHelp": "macOS 安装说明 · 未经 Apple 公证"

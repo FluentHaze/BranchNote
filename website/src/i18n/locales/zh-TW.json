@@ -108,6 +108,7 @@
     "armHelp": "顯示 Apple M 系列晶片：選擇 Apple Silicon。",
     "intelHelp": "顯示 Intel 處理器：選擇 Intel。",
     "moreFormats": "可攜版與 ZIP 下載",
+    "windowsUpdateHelp": "Windows 安裝版支援應用程式內更新；可攜版免安裝，需要手動下載新版。",
     "portable": "Windows · x64 可攜版（免安裝）",
     "formatsHelp": "Windows 日常使用請選安裝版；可攜版無需安裝。macOS 建議使用 DMG，也可下載對應晶片的 ZIP，解壓縮後將應用程式移至 Applications。",
     "installHelp": "macOS 安裝說明 · 尚未經 Apple 公證"
