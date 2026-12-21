@@ -5,6 +5,12 @@ import Select from "./Select";
 import useGitOperation from "./useGitOperation";
 import type { BranchSyncTarget, GitWorkflow } from "./storage";
 
+const branchPrefixes = [
+  { prefix: "feature/", label: "功能" },
+  { prefix: "fix/", label: "修复" },
+  { prefix: "style/", label: "样式" },
+] as const;
+
 export default function GitWorkflowPanel({ path, close, onRequestMR }: {
   path: string;
   close(): void;
@@ -20,6 +26,9 @@ export default function GitWorkflowPanel({ path, close, onRequestMR }: {
   const [readError, setReadError] = useState("");
   const [notice, setNotice] = useState("");
   const [name, setName] = useState("");
+  const nameInput = useRef<HTMLInputElement>(null);
+  const selectedPrefix = branchPrefixes.find(({ prefix }) => name.trim().startsWith(prefix))?.prefix;
+  const prefixOnly = name.trim() === selectedPrefix;
   const [source, setSource] = useState("HEAD");
   const [checkout, setCheckout] = useState(true);
   const [ref, setRef] = useState("");
@@ -48,6 +57,12 @@ export default function GitWorkflowPanel({ path, close, onRequestMR }: {
     ...(branch.remoteRefs || []).map(value => ({value: `refs/remotes/${value}`, label: `远程 · ${value}`})),
   ]) || [];
   const destination = data?.upstream || (remote && data?.status.branch ? {remote, branch: data.status.branch} : null);
+  function choosePrefix(prefix: typeof branchPrefixes[number]["prefix"]) {
+    const current = name.trim();
+    const suffix = selectedPrefix ? current.slice(selectedPrefix.length) : current;
+    setName(prefix + suffix);
+    nameInput.current?.focus();
+  }
   async function act(action: () => Promise<void>, message: string) {
     if (lock.current || operation) return;
     lock.current = true;
@@ -89,15 +104,22 @@ export default function GitWorkflowPanel({ path, close, onRequestMR }: {
             <h3>创建本地分支</h3>
             <label className="host-field">
               分支名称
-              <input aria-label="新分支名称" value={name} disabled={busy || blocked} onChange={event => setName(event.target.value)} placeholder="feature/功能名称" />
+              <input ref={nameInput} aria-label="新分支名称" value={name} disabled={busy || blocked} onChange={event => setName(event.target.value)} placeholder="例如 feature/project-search" />
             </label>
+            <div className="heading-actions git-branch-presets" role="group" aria-label="分支名称前缀（可选）">
+              {branchPrefixes.map(({ prefix, label }) => (
+                <button key={prefix} type="button" className="secondary" aria-pressed={selectedPrefix === prefix} disabled={busy || blocked} onClick={() => choosePrefix(prefix)}>
+                  {label} · {prefix}
+                </button>
+              ))}
+            </div>
             <span className="field-label">创建起点</span>
             <Select searchable label="创建分支起点" value={source} options={[{value: "HEAD", label: "当前 HEAD"}, ...refs]} disabled={busy || blocked} onChange={setSource} />
             <label className="git-workflow-checkbox">
               <input type="checkbox" checked={checkout} disabled={busy} onChange={event => setCheckout(event.target.checked)} />
               创建后立即切换
             </label>
-            <button type="button" className="primary" disabled={busy || blocked || !name.trim() || (data?.status.head === "unborn" && source === "HEAD") || (checkout && !data?.status.clean)} onClick={() => void act(async () => {
+            <button type="button" className="primary" disabled={busy || blocked || !name.trim() || prefixOnly || (data?.status.head === "unborn" && source === "HEAD") || (checkout && !data?.status.clean)} onClick={() => void act(async () => {
               await window.branchNote!.createLocalBranch(path, name.trim(), source, checkout);
               setName("");
             }, "本地分支已创建；可在原分支选择入口按需加入台账")}>创建分支</button>
