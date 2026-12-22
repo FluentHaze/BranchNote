@@ -305,9 +305,9 @@ async function main() {
     extraFiles = Array.from({length: 120}, (_, index) => ({ path: `many/file-${index}.txt`, group: "untracked", status: "?", originalPath: null, submodule: false }));
     await execute("document.querySelector('.workspace-toolbar button').click()");
     await wait("document.querySelectorAll('.workspace-file').length === 122");
-    await execute("document.querySelector('.workspace-files input.workspace-select-all').click()");
+    await execute("[...document.querySelectorAll('.workspace-actions button')].find(button => button.textContent.trim() === '全选全部文件').click()");
     await wait("document.querySelectorAll('.workspace-files .workspace-file-row input:checked').length === 122");
-    await execute("document.querySelector('.workspace-files input.workspace-select-all').click()");
+    await execute("[...document.querySelectorAll('.workspace-actions button')].find(button => button.textContent.trim() === '清除全部选择').click()");
     await wait("document.querySelectorAll('.workspace-files .workspace-file-row input:checked').length === 0");
     assert.equal(await execute("(() => { const files = document.querySelector('.workspace-files'); return files.scrollHeight > files.clientHeight; })()"), true);
     assert.equal(await execute("document.querySelector('.workspace-inline') !== null"), true);
