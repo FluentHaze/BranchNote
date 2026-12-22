@@ -305,9 +305,9 @@ async function main() {
     extraFiles = Array.from({length: 120}, (_, index) => ({ path: `many/file-${index}.txt`, group: "untracked", status: "?", originalPath: null, submodule: false }));
     await execute("document.querySelector('.workspace-toolbar button').click()");
     await wait("document.querySelectorAll('.workspace-file').length === 122");
-    await execute("document.querySelector('.workspace-files input.workspace-select-all').click()");
+    await execute("[...document.querySelectorAll('.workspace-actions button')].find(button => button.textContent.trim() === '全选全部文件').click()");
     await wait("document.querySelectorAll('.workspace-files .workspace-file-row input:checked').length === 122");
-    await execute("document.querySelector('.workspace-files input.workspace-select-all').click()");
+    await execute("[...document.querySelectorAll('.workspace-actions button')].find(button => button.textContent.trim() === '清除全部选择').click()");
     await wait("document.querySelectorAll('.workspace-files .workspace-file-row input:checked').length === 0");
     assert.equal(await execute("(() => { const files = document.querySelector('.workspace-files'); return files.scrollHeight > files.clientHeight; })()"), true);
     assert.equal(await execute("document.querySelector('.workspace-inline') !== null"), true);
@@ -344,6 +344,22 @@ async function main() {
     await workflowClick("创建分支");
     await wait("document.querySelector('.git-workflow-body').textContent.includes('当前分支：feature/新增')");
     assert.deepEqual(workflowCalls.find(item => item.action === "create"), {action:"create",name:"feature/新增",source:"HEAD",checkout:true});
+    const branchNameInput = `document.querySelector('[aria-label="新分支名称"]')`;
+    await workflowClick("修复 · fix/");
+    assert.equal(await execute(branchNameInput + '.value'), 'fix/');
+    assert.equal(await execute(branchNameInput + ' === document.activeElement'), true);
+    assert.equal(await execute("[...document.querySelectorAll('.git-workflow-body button')].find(button => button.textContent.trim() === '创建分支').disabled"), true);
+    await execute(`(() => {
+      const input = ${branchNameInput};
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'fix/layout');
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    })()`);
+    await workflowClick("样式 · style/");
+    assert.equal(await execute(branchNameInput + '.value'), 'style/layout');
+    assert.equal(await execute("document.querySelector('.git-workflow-body button[aria-pressed=true]')?.textContent.trim()"), '样式 · style/');
+    await workflowClick("创建分支");
+    await wait("document.querySelector('.git-workflow-body').textContent.includes('当前分支：style/layout')");
+    assert.deepEqual(workflowCalls.filter(item => item.action === "create").at(-1), {action:"create",name:"style/layout",source:"HEAD",checkout:true});
     await selectOption("切换分支", "本地 · main");
     await workflowClick("切换到所选分支");
     await wait("document.querySelector('.git-workflow-body').textContent.includes('当前分支：main')");

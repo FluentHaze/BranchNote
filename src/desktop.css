@@ -2270,6 +2270,7 @@ body:has(dialog[open]) .desktop-titlebar { -webkit-app-region: no-drag; }
 .git-workflow-grid > section { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; }
 .git-workflow-grid h3 { margin: 12px 0 0; font-size: 14px; }
 .git-workflow-grid .heading-actions { flex-wrap: wrap; }
+.git-branch-presets button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
 .git-workflow-grid .picker-note { margin: 0; overflow-wrap: anywhere; }
 .git-workflow-checkbox { display: flex; align-items: center; gap: 8px; }
 .git-workflow-checkbox input { width: auto; }
