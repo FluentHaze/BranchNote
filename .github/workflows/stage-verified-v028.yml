@@ -80,7 +80,7 @@ jobs:
                       f"{platform} artifact mismatch. Expected: {sorted(expected)}. Found: {[item.filename for item in entries]}")
                   sha_lines = archive.read("SHA256SUMS.txt").decode("utf-8").splitlines()
                   signed = dict(line.split("  ", 1)[::-1] for line in sha_lines)
-                  require(set(signed) == expected and len(sha_lines) == len(expected), f"{platform}: unexpected SHA256SUMS inventory")
+                  require(set(signed) == expected and len(sha_lines) == len(expected), f"{platform}: unexpected SHA256SUMS inventory; extra={sorted(set(signed) - expected)} missing={sorted(expected - set(signed))} rows={len(sha_lines)}")
                   for name in names:
                       with archive.open(name) as src, (out / name).open("xb") as dst:
                           shutil.copyfileobj(src, dst)
