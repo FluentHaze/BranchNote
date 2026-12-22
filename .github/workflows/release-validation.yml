@@ -160,3 +160,38 @@ jobs:
         if: always() && steps.updater_ui.outcome == 'failure'
         shell: bash
         run: exit 1
+
+
+  base-ui:
+    if: github.ref == 'refs/heads/ci/branchnote-v0.2.8-verification'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9bd0838d187e52a66c4e9d0b9b16059279e27d21
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Apply identical selector correction to baseline fixture
+        shell: bash
+        run: |
+          node --input-type=commonjs <<'JS'
+          const fs = require('node:fs');
+          const p = 'scripts/test-repository-status-ui.cjs';
+          const s = fs.readFileSync(p, 'utf8');
+          const original = "document.querySelector('.workspace-files input.workspace-select-all').click()";
+          const parts = s.split(original);
+          if (parts.length !== 3) throw Error('Baseline fixture did not match expected structure');
+          const select = (text) => "[...document.querySelectorAll('.workspace-actions button')].find(button => button.textContent.trim() === '" + text + "').click()";
+          fs.writeFileSync(p, parts[0] + select('全选全部文件') + parts[1] + select('清除全部选择') + parts[2]);
+          JS
+          npm ci
+          npm run build
+          npm run test:repository-status-ui
