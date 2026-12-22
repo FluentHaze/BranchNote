@@ -53,8 +53,15 @@ jobs:
           npm run test:repository-status-ui || status=1
           npm run test:update-ui || status=1
           exit "$status"
-      - name: Build candidate installers without publishing
-        run: npm run pack:${{ matrix.platform }}
+      - name: Build pinned candidate installers without publishing
+        shell: bash
+        run: |
+          if [[ "${{ matrix.platform }}" == mac ]]; then
+            npm run assets:dmg
+            npx --no-install electron-builder --mac --publish never --config.directories.output=release/mac
+          else
+            npx --no-install electron-builder --win nsis portable --x64 --publish never --config.directories.output=release/win
+          fi
       - name: Verify version and checked-in source
         shell: bash
         run: |
@@ -149,11 +156,24 @@ jobs:
           install release/mac/BranchNote-0.2.8-mac-arm64.dmg 0.2.8
           launch
           hdiutil verify release/mac/BranchNote-0.2.8-mac-x64.dmg
+      - name: Hash exact validated installers and update manifests
+        if: steps.updater_ui.outcome == 'success'
+        shell: bash
+        run: |
+          cd "release/${{ matrix.platform }}"
+          node -e 'const fs=require("node:fs"),c=require("node:crypto"); const files=fs.readdirSync(".").filter(f=>/\.(exe|dmg|zip|yml|blockmap)$/.test(f)).sort();if(!files.length)process.exit(1);fs.writeFileSync("SHA256SUMS.txt",files.map(f=>c.createHash("sha256").update(fs.readFileSync(f)).digest("hex")+"  "+f).join("\n")+"\n");'
       - name: Upload validation installers
+        if: steps.updater_ui.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: branchnote-v0.2.8-${{ matrix.platform }}-validation-only
-          path: release/${{ matrix.platform }}/*
+          path: |
+            release/${{ matrix.platform }}/*.exe
+            release/${{ matrix.platform }}/*.dmg
+            release/${{ matrix.platform }}/*.zip
+            release/${{ matrix.platform }}/*.yml
+            release/${{ matrix.platform }}/*.blockmap
+            release/${{ matrix.platform }}/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 3
       - name: Require Electron UI verification to pass
